@@ -1,62 +1,55 @@
-from sklearn.datasets import load_iris
-from sklearn.preprocessing import StandardScaler
 import numpy as np
+from sklearn.datasets import load_iris
+import matplotlib.pyplot as plt
 
-
-def sigmoid(z):
-    return 1 / (1 + np.exp(-z))
-
-
-def logistic_regression(X, y):
-    X = np.column_stack((np.ones(len(X)), X))
-    weights = np.zeros(X.shape[1])
-
-    for i in range(200):
-        z = np.dot(X, weights)
-        h = sigmoid(z)
-        gradient = np.dot(X.T, h - y) / len(y)
-        weights = weights - 0.001 * gradient
-
-    return weights
-
-
-def predict(data, weights, sc):
-    data = sc.transform(data)
-    data = np.column_stack((np.ones(len(data)), data))
-
-    z = np.dot(data, weights)
-    h = sigmoid(z)
-
-    if h[0] > 0.5:
-        return "Versicolor"
-    else:
-        return "Setosa"
-
-
-# Load dataset
 iris = load_iris()
-X = iris.data
-y = iris.target
 
-# Select only Setosa and Versicolor
-X = X[y < 2]
-y = y[y < 2]
+X = np.array(iris.data[:, 2])
+Y = np.array(iris.target)
 
-# Standardize dataset
-sc = StandardScaler()
-X = sc.fit_transform(X)
+mask = (Y == 0) | (Y == 1)
+X = X[mask]
+Y = Y[mask]
 
-# Train model
-weights = logistic_regression(X, y)
+w = 0.1
+b = 0.1
+alpha = 0.01
 
-# Take user input
-a = float(input("Enter sepal length: "))
-b = float(input("Enter sepal width: "))
-c = float(input("Enter petal length: "))
-d = float(input("Enter petal width: "))
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
 
-user_input = np.array([[a, b, c, d]])
+for i in range(1000):
 
-# Predict and display result
-result = predict(user_input, weights, sc)
-print("Prediction:", result)
+    for j in range(len(X)):
+        x = X[j]
+        y = Y[j]
+
+        z = w * x + b
+        a = sigmoid(z)
+
+        dw = x * (a - y)
+        db = a - y
+
+        w = w - alpha * dw
+        b = b - alpha * db
+
+# PREDICTION
+val = float(input("Enter Petal Length: "))
+
+neva = sigmoid(w * val + b)
+
+if neva >= 0.5:
+    print("Versicolor")
+else:
+    print("Setosa")
+
+# PLOTTING
+plt.scatter(X, Y, c=Y)
+
+x_curve = np.linspace(min(X), max(X), 100)
+y_curve = sigmoid(w * x_curve + b)
+
+plt.plot(x_curve, y_curve)
+plt.xlabel("Petal Length")
+plt.ylabel("Probability")
+plt.show()
